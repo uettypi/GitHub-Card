@@ -1,0 +1,113 @@
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 2;
+  position: relative;
+  overflow: hidden;
+  background: white;
+  color-scheme: light;
+}
+.frame {
+  all: initial;
+  display: block;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2;
+  overflow: hidden;
+  background: #fff;
+  direction: ltr;
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+}
+a {
+  display: block;
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 1200px;
+  height: 600px;
+  overflow: hidden;
+  background: white;
+  color: #2f363d;
+  text-decoration: none;
+  font: 400 32px/48px "GHCardMona", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+  font-feature-settings: "ss01";
+  font-synthesis: none;
+  text-align: left;
+  transform-origin: top left;
+  transform: scale(0);
+  -webkit-font-smoothing: antialiased;
+}
+a:focus-visible { outline: 6px solid #0969da; outline-offset: -6px; }
+.heading {
+  margin: 84px 0 0 80px;
+  width: 740px;
+  font-size: 80px;
+  line-height: 1.2;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.slash {
+  display: inline-block;
+  margin: 0 .012em;
+  font-style: normal;
+  transform: translateY(-.047em) scaleY(.91);
+}
+strong { font-weight: 800; }
+.description {
+  margin: 30px 0 0 80px;
+  width: 784px;
+  color: #6e7681;
+  letter-spacing: .17px;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.avatar {
+  position: absolute;
+  top: 80px;
+  right: 80px;
+  width: 200px;
+  height: 200px;
+  border-radius: 24px;
+  overflow: hidden;
+  background: #f6f8fa;
+}
+.avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.avatar img:not([src]), .avatar img[hidden] { display: none; }
+.stats {
+  display: flex;
+  position: absolute;
+  left: 80px;
+  top: 450px;
+  gap: 48px;
+  white-space: nowrap;
+}
+.stat { position: relative; padding-left: 48px; }
+svg { display: block; fill: currentColor; }
+.stat svg {
+  position: absolute;
+  left: 0;
+  top: 8px;
+  width: 32px;
+  height: 32px;
+  color: #6e7681;
+}
+.label { display: block; color: #6e7681; font-size: 24px; line-height: 34px; }
+.mark {
+  width: 46px;
+  height: 46px;
+  position: absolute;
+  top: 467px;
+  right: 80px;
+  color: #8492af;
+}
+.mark svg { width: 100%; height: 100%; }
+.languages { display: flex; position: absolute; inset: auto 0 0; height: 24px; }
+.languages span { min-width: 0; }

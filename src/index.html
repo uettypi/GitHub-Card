@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GitHub Card · 仓库卡片生成器</title>
+<style>
+  * { box-sizing: border-box }
+  :root {
+    color: #1f2328;
+    background: #f6f8fa;
+    font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  body, h1, h2, p { margin: 0 }
+  button, input { font: inherit; color: inherit }
+  button, .row, .brand, nav, form, .field, .status { display:flex; align-items:center }
+  .row { justify-content: space-between; gap: 12px }
+  button {
+    gap: 7px;
+    justify-content: center;
+    border-radius: 7px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    padding: 7px 12px;
+    background: transparent;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 20px;
+    white-space: nowrap;
+  }
+  button:hover { background: #eaeef2 }
+  button:active { transform: translateY(1px) }
+  button:focus-visible, a:focus-visible, pre:focus-visible { outline: 3px solid #0969da; outline-offset: 2px }
+  button:disabled { opacity:.6; cursor:wait }
+  button svg { flex-shrink: 0 }
+  header { background: white; border-bottom: 1px solid #d8dee4 }
+  header > div { max-width: 1104px; height: 68px; padding: 0 32px; margin: auto }
+  .brand { gap: 10px; font-size: 20px; font-weight: 650; letter-spacing: -.65px }
+  .brand svg { width: 31px; height: 31px }
+  nav { gap: 12px }
+  #help { color: #424a53 }
+  #download { border-color: #d0d7de; box-shadow: 0 1px 2px #1f232809 }
+  main { max-width: 800px; width: calc(100% - 48px); margin: 34px auto 44px }
+  .field {
+    border: 1px solid #c8d1da;
+    box-shadow: inset 0 1px 2px #1f232807;
+    border-radius: 8px;
+    padding: 0 14px;
+    height: 44px;
+    background: white;
+    color: #59636e;
+    flex: 1;
+    min-width: 0;
+    gap: 11px;
+  }
+  .field:focus-within { border-color: #0969da; box-shadow: 0 0 0 2px #0969da24 }
+  .field svg { width: 18px; height: 18px; flex-shrink: 0 }
+  input { border: none; outline: none; background: transparent; width: 100%; min-width: 0; padding: 0; color: #1f2328; font-size:16px }
+  form { gap: 10px }
+  #generate { color: white; background: #1f883d; border-color: #1f232826; height: 44px; font-size: 14px; padding: 0 19px; gap: 10px; box-shadow: 0 1px 2px #1f232810 }
+  #generate:hover { background:#1a7f37 }
+  #error { color:#cf222e; font-size: 13px; margin-top: 6px }
+  h2 { font-weight: 600; font-size: 15px }
+  .title { margin: 23px 0 10px }
+  .status { font-size: 12px; color: #59636e; gap: 7px; font-variant-numeric: tabular-nums }
+  .status::before { content: ""; width:7px; height:7px; border-radius: 50%; background:#bf8700 }
+  .status[data-state="ready"]::before { background:#1f883d; box-shadow:0 0 0 3px #dafbe1 }
+  .status[data-state="missing"]::before, .status[data-state="offline"]::before { background:#cf222e }
+  #refresh { padding: 4px; color: #59636e; margin-left: 1px }
+  #refresh svg { width:14px; height:14px }
+  @media (prefers-reduced-motion: no-preference) {
+    #refresh:disabled svg { animation: rotate 1.7s linear infinite }
+    @keyframes rotate { to { transform: rotate(360deg) } }
+  }
+  .preview { background: white; border: 1px solid #d0d7de; border-radius: 12px; overflow:hidden;
+    box-shadow: 0 1px 2px #1f232809, 0 8px 24px #1f232808 }
+  github-repo-card { display: block; aspect-ratio: 2 }
+  .code { background: white; border: 1px solid #d0d7de; border-radius: 10px; margin-top: 24px; overflow: hidden }
+  .tools { gap: 4px; padding: 9px 12px 9px 16px; border-bottom: 1px solid #d8dee4 }
+  .modes { display: flex; align-items: center; gap: 3px; margin-right: auto }
+  .modes button { font-size: 13px; color:#59636e; padding: 4px 10px; line-height: 18px; font-weight: 500 }
+  .modes button[aria-pressed="true"] { color:#1f2328; font-weight: 600; background: #eaeef2 }
+  #copy { padding: 5px 11px; border-color: #d0d7de; background: #f6f8fa; box-shadow: 0 1px 2px #1f232807 }
+  #copy:hover { background:#eaeef2 }
+  #copy.ok { color: #1a7f37; background: #dafbe1; border-color: #abf2bc }
+  pre { margin: 0; padding: 15px 18px; white-space: pre-wrap; overflow-wrap: anywhere; color: #24292f; line-height:1.65 }
+  pre, code { font-family: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace; font-size: 13px }
+  pre .tag { color: #116329 }
+  pre .attr { color: #6639ba }
+  pre .value { color: #0a3069 }
+  pre .note { color: #59636e }
+  .hint { color:#59636e; font-size:13px; margin:10px 2px 0; line-height:1.7 }
+  dialog { border:1px solid #d0d7de; color:inherit; width: min(484px, calc(100% - 32px)); border-radius:14px; box-shadow:0 12px 42px #1f232821; padding:22px 24px }
+  dialog::backdrop { background:#1f232859 }
+  dialog h2 { font-size:18px }
+  dialog h3 { font-size:14px; margin:16px 0 4px }
+  dialog p { color:#59636e; line-height: 1.8 }
+  dialog code { padding:2px 5px; border-radius:5px; background:#eff1f3; color:#1f2328 }
+  #close { padding:6px }
+  @media(max-width: 600px) {
+    header > div { padding: 0 16px; height: 58px }
+    .brand { font-size:18px; gap:7px }
+    .brand svg { width: 26px; height:26px }
+    main { width:calc(100% - 28px); margin:22px auto }
+    nav, form { gap:6px }
+    #help span, #generate svg, #copy .suffix { display:none }
+    #help, #download, #generate { padding-inline: 9px }
+    .field { gap:7px; padding-inline:10px }
+    input { font-size:16px }
+    .title { margin:18px 0 8px }
+    .code { margin-top:18px }
+    .tools { padding-inline:8px }
+    .modes button, #copy { font-size:12px; padding-inline:6px }
+    .modes { gap:0 }
+    pre { padding:12px; font-size:12px }
+    .status { gap:5px; font-size:11px }
+  }
+</style>
+</head>
+<body>
+<header><div class="row">
+  <h1 class="brand">@@icon:mark-github@@GitHub Card</h1>
+  <nav>
+    <button id="help" aria-label="使用说明">@@icon:book@@<span>使用说明</span></button>
+    <button id="download">@@icon:download@@下载 HTML</button>
+  </nav>
+</div></header>
+<main>
+  <form>
+    <label class="field">@@icon:repo@@<input id="repo" aria-label="GitHub 公开仓库名或链接" placeholder="owner/repo 或 GitHub 仓库链接" value="uettypi/Aero-Studio" autocapitalize="off" autocomplete="off" spellcheck="false" required></label>
+    <button id="generate" type="submit">生成卡片@@icon:arrow-right@@</button>
+  </form>
+  <p id="error" role="alert" hidden></p>
+  <div class="title row">
+    <h2>实时预览</h2>
+    <div class="status"><span id="state" role="status">正在连接 GitHub</span>
+      <button id="refresh" title="立即刷新" aria-label="立即刷新">@@icon:sync@@</button>
+    </div>
+  </div>
+  <div class="preview"><github-repo-card repo="uettypi/Aero-Studio"></github-repo-card></div>
+  <section class="code" aria-label="嵌入代码">
+    <div class="row tools">
+      <div class="modes" role="group" aria-label="选择嵌入方式">
+        <button data-mode="iframe" aria-pressed="true">iframe</button>
+        <button data-mode="inline" aria-pressed="false">内联 HTML</button>
+        <button data-mode="js" aria-pressed="false">Web 组件</button>
+      </div>
+      <button id="copy">@@icon:copy@@<span>复制<span class="suffix">代码</span></span></button>
+    </div>
+    <pre tabindex="0" aria-label="嵌入代码" id="snippet"></pre>
+  </section>
+  <p id="hint" class="hint"></p>
+</main>
+<dialog aria-labelledby="help-title">
+  <div class="row"><h2 id="help-title">如何嵌入博客</h2><button id="close" aria-label="关闭">@@icon:x@@</button></div>
+  <p>输入 <code>owner/repo</code> 或公开仓库链接，生成预览后选择一种嵌入方式。</p>
+  <h3>iframe</h3>
+  <p>将在线生成的代码粘贴到博客的自定义 HTML 区块中即可。更换 <code>?repo=</code> 参数可以展示不同仓库。也可以下载并自行托管 <code>card.html</code>。</p>
+  <h3>内联 HTML</h3>
+  <p>支持脚本的博客可以直接粘贴完整代码。字体和图标已内置，无需上传额外文件。</p>
+  <h3>Web 组件</h3>
+  <p>在线生成的代码已包含 <code>github-card.js</code> 的地址。同一页面只需引入一次脚本，再按需插入多张卡片。</p>
+  <h3>数据更新</h3>
+  <p>页面可见时每 2 分钟检查仓库信息。贡献者和语言分布通常每 15 分钟更新，推送代码时会提前更新。点击刷新图标可手动检查。</p>
+</dialog>
+<script id="gh-card">@@bundle@@</script>
+<script>
+(() => {
+  'use strict';
+  @@page@@
+  const $ = selector => document.querySelector(selector);
+  const card = $('github-repo-card');
+  const parse = card.constructor.parseRepo;
+  const bundle = $('#gh-card').textContent;
+  const local = location.protocol === 'file:';
+  const path = file => local ? './' + file : new URL(file, location.href).href;
+  let repo = card.repo;
+  let mode = 'iframe';
+  let snippet = '';
+  let revert;
+  const initialCopy = $('#copy').innerHTML;
+  const messages = {
+    loading: '正在同步', ready: '已同步', limited: '请求受限', partial: '部分统计稍后更新',
+    offline: '连接失败', missing: '未找到公开仓库', invalid: '仓库名有误'
+  };
+
+  card.addEventListener('card-state', ({ detail: { status, updatedAt } }) => {
+    $('.status').dataset.state = status;
+    $('#refresh').disabled = status === 'loading';
+    const time = updatedAt ? new Date(updatedAt).toLocaleTimeString('zh-CN', { hour12: false }) : '';
+    const prefix = ['offline','limited'].includes(status) ? ' · 缓存于 ' : ' · ';
+    $('#state').textContent = messages[status] + (time && status !== 'loading' ? prefix + time : '');
+  });
+
+  function display(code) {
+    const view = $('#snippet');
+    view.replaceChildren();
+    for (const part of code.split(/(<!--.*?-->|"[^"]*"|<\/?[\w-]+|[\w-]+(?==))/g)) {
+      const node = document.createElement('span');
+      node.className = part.startsWith('<!--') ? 'note' : part.startsWith('<') ? 'tag' :
+        part.startsWith('"') ? 'value' : /^[\w-]+$/.test(part) ? 'attr' : '';
+      node.textContent = part;
+      view.append(node);
+    }
+  }
+
+  function resetCopy() {
+    clearTimeout(revert);
+    $('#copy').classList.remove('ok');
+    $('#copy').innerHTML = initialCopy;
+  }
+
+  function renderCode() {
+    resetCopy();
+    const component = '<github-repo-card repo="' + repo + '"></github-repo-card>';
+    if (mode === 'iframe') {
+      snippet = '<iframe src="' + path('card.html') + '?repo=' + repo + '"\n' +
+        '  title="' + repo + '" loading="lazy"\n' +
+        '  style="display:block;width:100%;aspect-ratio:2/1;border:0"></iframe>';
+      $('#hint').textContent = local ? '下载 HTML 并上传到博客，将 ./card.html 替换为上传后的地址。' :
+        '复制到博客的自定义 HTML 区块中。请确保读者可以访问卡片地址。';
+      display(snippet);
+    } else if (mode === 'inline') {
+      snippet = component + '\n<script>\n' + bundle + '\n<\/script>';
+      display(component + '\n<!-- 复制时包含完整脚本、字体与配色，约 ' +
+        Math.round(new Blob([snippet]).size/1024) + ' KB -->');
+      $('#hint').textContent = '无需另行部署。请粘贴到允许执行 JavaScript 的 HTML 区块中。';
+    } else {
+      const attr = $('#gh-card').dataset.sidebar ? ' data-sidebar="' + path('api/sidebar/') + '"' : '';
+      snippet = '<script defer src="' + path('github-card.js') + '"' + attr + '><\/script>\n' + component;
+      $('#hint').textContent = local ? '将 github-card.js 放到对应路径。同一页面只需引入一次脚本。' :
+        '将代码粘贴到博客模板中。同一页面只需引入一次脚本。';
+      display(snippet);
+    }
+  }
+
+  function select(value) {
+    const name = parse(value);
+    $('#error').hidden = Boolean(name);
+    if (!name) {
+      $('#error').textContent = '请输入 owner/repo 或完整的 GitHub 公开仓库链接。';
+      $('#repo').focus();
+      return;
+    }
+    $('#repo').value = name;
+    if (name === repo) card.refresh();
+    else {
+      repo = name;
+      card.setAttribute('repo', name);
+      renderCode();
+    }
+  }
+
+  $('form').onsubmit = e => { e.preventDefault(); select($('#repo').value); };
+  $('#refresh').onclick = () => card.refresh();
+  $('#help').onclick = () => $('dialog').showModal();
+  $('#close').onclick = () => $('dialog').close();
+  document.querySelectorAll('[data-mode]').forEach(button => button.onclick = () => {
+    $('[aria-pressed="true"]').setAttribute('aria-pressed','false');
+    button.setAttribute('aria-pressed','true');
+    mode = button.dataset.mode;
+    renderCode();
+  });
+  $('#copy').onclick = async () => {
+    let copied = false;
+    try { await navigator.clipboard.writeText(snippet); copied = true; }
+    catch {
+      const area = document.createElement('textarea');
+      area.value = snippet;
+      area.style.cssText = 'position:fixed;inset:0 auto auto 0;opacity:0';
+      document.body.append(area);
+      area.select();
+      try { copied = document.execCommand('copy'); } catch {}
+      area.remove();
+    }
+    resetCopy();
+    if (copied) {
+      $('#copy').innerHTML = '@@icon:check@@已复制';
+      $('#copy').classList.add('ok');
+    } else {
+      $('#snippet').textContent = snippet;
+      const selection = window.getSelection();
+      selection.selectAllChildren($('#snippet'));
+      $('#copy').textContent = '请手动复制';
+    }
+    revert = setTimeout(resetCopy, 2200);
+  };
+  $('#download').onclick = () => {
+    const a = document.createElement('a');
+    a.download = 'card.html';
+    a.href = URL.createObjectURL(new Blob([cardPage(repo, bundle)], {type: 'text/html;charset=utf-8'}));
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+  };
+  renderCode();
+  const query = new URLSearchParams(location.search).get('repo');
+  if (query && query !== repo) select(query);
+})();
+</script>
+</body>
+</html>

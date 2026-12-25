@@ -1,0 +1,18 @@
+{
+  "name": "github-live-card",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "start": "node tools/server.mjs",
+    "colors": "node tools/update-colors.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1"
+  }
+}
